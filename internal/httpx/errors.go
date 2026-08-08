@@ -1,7 +1,7 @@
 package httpx
 
 import (
-	"log"
+	"log/slog"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -21,13 +21,19 @@ func RespondError(c *gin.Context, status int, message string) {
 	})
 }
 
+func RespondInternalError(c *gin.Context) {
+	RespondError(c, http.StatusInternalServerError, "Internal server error")
+}
+
 func RecoveryMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		defer func() {
 			if r := recover(); r != nil {
-				id := CorrelationID(c.Request.Context())
-				log.Printf("[%s] panic: %v", shortID(id), r)
-				RespondError(c, http.StatusInternalServerError, "Internal server error")
+				slog.Error("panic recovered",
+					"correlationId", CorrelationID(c.Request.Context()),
+					"error", r,
+				)
+				RespondInternalError(c)
 			}
 		}()
 		c.Next()

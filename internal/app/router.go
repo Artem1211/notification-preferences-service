@@ -20,6 +20,8 @@ import (
 )
 
 func NewRouter(conn *sql.DB, apiKey string) (*gin.Engine, error) {
+	gin.SetMode(gin.ReleaseMode)
+
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
 		if err := domain.RegisterValidators(v); err != nil {
 			return nil, fmt.Errorf("register validators: %w", err)
@@ -32,7 +34,12 @@ func NewRouter(conn *sql.DB, apiKey string) (*gin.Engine, error) {
 	healthHandler := health.NewHandler(conn)
 
 	router := gin.New()
-	router.Use(httpx.CorrelationMiddleware(), httpx.LoggingMiddleware(), httpx.RecoveryMiddleware())
+	router.Use(
+		httpx.CorrelationMiddleware(),
+		httpx.LoggingMiddleware(),
+		httpx.RecoveryMiddleware(),
+		httpx.TimeoutMiddleware(httpx.DefaultRequestTimeout),
+	)
 
 	router.GET("/health", healthHandler.Check)
 	router.GET("/api/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))

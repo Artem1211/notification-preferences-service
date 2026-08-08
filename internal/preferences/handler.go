@@ -31,7 +31,7 @@ func (h *Handler) GetPreferences(c *gin.Context) {
 
 	result, err := h.service.GetUserPreferences(c.Request.Context(), userID)
 	if err != nil {
-		httpx.RespondError(c, http.StatusInternalServerError, "Internal server error")
+		httpx.RespondInternalError(c)
 		return
 	}
 	c.JSON(http.StatusOK, result)
@@ -57,7 +57,7 @@ func (h *Handler) UpsertPreference(c *gin.Context) {
 
 	result, err := h.service.UpsertPreference(c.Request.Context(), userID, req)
 	if err != nil {
-		httpx.RespondError(c, http.StatusInternalServerError, "Internal server error")
+		httpx.RespondInternalError(c)
 		return
 	}
 	c.JSON(http.StatusCreated, result)
@@ -90,7 +90,7 @@ func (h *Handler) DeletePreference(c *gin.Context) {
 			httpx.RespondError(c, http.StatusNotFound, err.Error())
 			return
 		}
-		httpx.RespondError(c, http.StatusInternalServerError, "Internal server error")
+		httpx.RespondInternalError(c)
 		return
 	}
 	c.Status(http.StatusNoContent)
@@ -116,7 +116,7 @@ func (h *Handler) UpsertQuietHours(c *gin.Context) {
 
 	result, err := h.service.UpsertQuietHours(c.Request.Context(), userID, req)
 	if err != nil {
-		httpx.RespondError(c, http.StatusInternalServerError, "Internal server error")
+		httpx.RespondInternalError(c)
 		return
 	}
 	c.JSON(http.StatusOK, result)
@@ -140,7 +140,7 @@ func (h *Handler) DeleteQuietHours(c *gin.Context) {
 			httpx.RespondError(c, http.StatusNotFound, err.Error())
 			return
 		}
-		httpx.RespondError(c, http.StatusInternalServerError, "Internal server error")
+		httpx.RespondInternalError(c)
 		return
 	}
 	c.Status(http.StatusNoContent)

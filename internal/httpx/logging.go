@@ -1,7 +1,7 @@
 package httpx
 
 import (
-	"log"
+	"log/slog"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -14,14 +14,12 @@ func LoggingMiddleware() gin.HandlerFunc {
 
 		c.Next()
 
-		id := CorrelationID(c.Request.Context())
-		log.Printf("[%s] %s %s → %d (%s)", shortID(id), method, path, c.Writer.Status(), time.Since(start))
+		slog.Info("http request",
+			"correlationId", CorrelationID(c.Request.Context()),
+			"method", method,
+			"path", path,
+			"status", c.Writer.Status(),
+			"durationMs", time.Since(start).Milliseconds(),
+		)
 	}
-}
-
-func shortID(id string) string {
-	if len(id) > 8 {
-		return id[:8]
-	}
-	return id
 }

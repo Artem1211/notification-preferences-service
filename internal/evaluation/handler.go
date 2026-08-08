@@ -35,7 +35,7 @@ func (h *Handler) Evaluate(c *gin.Context) {
 
 	result, err := h.service.Evaluate(c.Request.Context(), req)
 	if err != nil {
-		httpx.RespondError(c, http.StatusInternalServerError, "Internal server error")
+		httpx.RespondInternalError(c)
 		return
 	}
 	c.JSON(http.StatusOK, result)

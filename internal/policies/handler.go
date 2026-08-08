@@ -37,7 +37,7 @@ func (h *Handler) Upsert(c *gin.Context) {
 
 	result, err := h.service.Upsert(c.Request.Context(), req)
 	if err != nil {
-		httpx.RespondError(c, http.StatusInternalServerError, "Internal server error")
+		httpx.RespondInternalError(c)
 		return
 	}
 	c.JSON(http.StatusCreated, result)
@@ -64,7 +64,7 @@ func (h *Handler) FindAll(c *gin.Context) {
 
 	result, err := h.service.FindAll(c.Request.Context(), query.Limit, query.Offset)
 	if err != nil {
-		httpx.RespondError(c, http.StatusInternalServerError, "Internal server error")
+		httpx.RespondInternalError(c)
 		return
 	}
 	c.JSON(http.StatusOK, result)

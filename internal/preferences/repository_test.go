@@ -2,27 +2,17 @@ package preferences
 
 import (
 	"context"
-	"database/sql"
-	"os"
 	"testing"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"notification-preferences-service/internal/db"
 	"notification-preferences-service/internal/domain"
+	"notification-preferences-service/internal/testutil"
 )
 
-func setupTestDB(t *testing.T) *sql.DB {
-	t.Helper()
-	conn, err := db.Connect(os.Getenv("DATABASE_URL"))
-	require.NoError(t, err)
-	t.Cleanup(func() { conn.Close() })
-	return conn
-}
-
 func TestRepository_UpsertAndGetPreference(t *testing.T) {
-	conn := setupTestDB(t)
+	conn := testutil.ConnectDB(t)
 	repo := NewRepository(conn)
 	ctx := context.Background()
 	userID := uuid.NewString()
@@ -42,7 +32,7 @@ func TestRepository_UpsertAndGetPreference(t *testing.T) {
 }
 
 func TestRepository_GetUserPreference_ReturnsNilWhenMissing(t *testing.T) {
-	conn := setupTestDB(t)
+	conn := testutil.ConnectDB(t)
 	repo := NewRepository(conn)
 
 	got, err := repo.GetUserPreference(context.Background(), uuid.NewString(), domain.NotificationTypeMarketingEmail, domain.ChannelEmail)
@@ -52,7 +42,7 @@ func TestRepository_GetUserPreference_ReturnsNilWhenMissing(t *testing.T) {
 }
 
 func TestRepository_DeletePreference_NotFoundReturnsSentinel(t *testing.T) {
-	conn := setupTestDB(t)
+	conn := testutil.ConnectDB(t)
 	repo := NewRepository(conn)
 
 	err := repo.DeletePreference(context.Background(), uuid.NewString(), domain.NotificationTypeMarketingEmail, domain.ChannelEmail)
@@ -61,7 +51,7 @@ func TestRepository_DeletePreference_NotFoundReturnsSentinel(t *testing.T) {
 }
 
 func TestRepository_QuietHours_UpsertGetDelete(t *testing.T) {
-	conn := setupTestDB(t)
+	conn := testutil.ConnectDB(t)
 	repo := NewRepository(conn)
 	ctx := context.Background()
 	userID := uuid.NewString()
@@ -82,7 +72,7 @@ func TestRepository_QuietHours_UpsertGetDelete(t *testing.T) {
 }
 
 func TestRepository_GetDefaults_ReturnsSeeded(t *testing.T) {
-	conn := setupTestDB(t)
+	conn := testutil.ConnectDB(t)
 	repo := NewRepository(conn)
 
 	defaults, err := repo.GetDefaults(context.Background())

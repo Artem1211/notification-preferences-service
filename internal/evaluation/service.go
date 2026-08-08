@@ -33,7 +33,7 @@ func (s *Service) Evaluate(ctx context.Context, req EvaluateRequest) (EvaluateRe
 		return EvaluateResult{}, err
 	}
 	if policy != nil && !policy.Enabled {
-		return result(domain.DecisionDeny, domain.ReasonBlockedByGlobalPolicy), nil
+		return buildResult(domain.DecisionDeny, domain.ReasonBlockedByGlobalPolicy), nil
 	}
 
 	if domain.IsMarketingType(req.NotificationType) {
@@ -47,7 +47,7 @@ func (s *Service) Evaluate(ctx context.Context, req EvaluateRequest) (EvaluateRe
 				return EvaluateResult{}, err
 			}
 			if inQuietHours {
-				return result(domain.DecisionDeny, domain.ReasonQuietHours), nil
+				return buildResult(domain.DecisionDeny, domain.ReasonQuietHours), nil
 			}
 		}
 	}
@@ -58,9 +58,9 @@ func (s *Service) Evaluate(ctx context.Context, req EvaluateRequest) (EvaluateRe
 	}
 	if userPref != nil {
 		if !userPref.Enabled {
-			return result(domain.DecisionDeny, domain.ReasonUserPreferenceDisabled), nil
+			return buildResult(domain.DecisionDeny, domain.ReasonUserPreferenceDisabled), nil
 		}
-		return result(domain.DecisionAllow, domain.ReasonUserPreferenceEnabled), nil
+		return buildResult(domain.DecisionAllow, domain.ReasonUserPreferenceEnabled), nil
 	}
 
 	defaultPref, err := s.preferences.GetDefaultPreference(ctx, req.NotificationType, req.Channel)
@@ -68,12 +68,12 @@ func (s *Service) Evaluate(ctx context.Context, req EvaluateRequest) (EvaluateRe
 		return EvaluateResult{}, err
 	}
 	if defaultPref != nil && !defaultPref.Enabled {
-		return result(domain.DecisionDeny, domain.ReasonDefaultPreferenceDeny), nil
+		return buildResult(domain.DecisionDeny, domain.ReasonDefaultPreferenceDisabled), nil
 	}
 
-	return result(domain.DecisionAllow, domain.ReasonDefaultAllowed), nil
+	return buildResult(domain.DecisionAllow, domain.ReasonDefaultAllowed), nil
 }
 
-func result(decision domain.Decision, reason domain.EvaluationReason) EvaluateResult {
+func buildResult(decision domain.Decision, reason domain.EvaluationReason) EvaluateResult {
 	return EvaluateResult{Decision: decision, Reason: reason}
 }

@@ -2,27 +2,17 @@ package policies
 
 import (
 	"context"
-	"database/sql"
-	"os"
 	"testing"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"notification-preferences-service/internal/db"
 	"notification-preferences-service/internal/domain"
+	"notification-preferences-service/internal/testutil"
 )
 
-func setupTestDB(t *testing.T) *sql.DB {
-	t.Helper()
-	conn, err := db.Connect(os.Getenv("DATABASE_URL"))
-	require.NoError(t, err)
-	t.Cleanup(func() { conn.Close() })
-	return conn
-}
-
 func TestRepository_UpsertAndFindForEvaluation(t *testing.T) {
-	conn := setupTestDB(t)
+	conn := testutil.ConnectDB(t)
 	repo := NewRepository(conn)
 	ctx := context.Background()
 	region := uuid.NewString()
@@ -42,7 +32,7 @@ func TestRepository_UpsertAndFindForEvaluation(t *testing.T) {
 }
 
 func TestRepository_FindForEvaluation_ReturnsNilWhenMissing(t *testing.T) {
-	conn := setupTestDB(t)
+	conn := testutil.ConnectDB(t)
 	repo := NewRepository(conn)
 
 	found, err := repo.FindForEvaluation(context.Background(), domain.NotificationTypeMarketingEmail, domain.ChannelEmail, uuid.NewString())
@@ -52,7 +42,7 @@ func TestRepository_FindForEvaluation_ReturnsNilWhenMissing(t *testing.T) {
 }
 
 func TestRepository_FindAll_ReturnsTotalCount(t *testing.T) {
-	conn := setupTestDB(t)
+	conn := testutil.ConnectDB(t)
 	repo := NewRepository(conn)
 	ctx := context.Background()
 	region := uuid.NewString()

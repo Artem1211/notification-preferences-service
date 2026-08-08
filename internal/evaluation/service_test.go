@@ -121,7 +121,7 @@ func TestEvaluate_FallsBackToDisabledDefault(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, domain.DecisionDeny, result.Decision)
-	assert.Equal(t, domain.ReasonDefaultPreferenceDeny, result.Reason)
+	assert.Equal(t, domain.ReasonDefaultPreferenceDisabled, result.Reason)
 }
 
 func TestEvaluate_AllowsByDefaultWhenNothingConfigured(t *testing.T) {

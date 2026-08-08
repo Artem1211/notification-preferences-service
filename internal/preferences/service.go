@@ -3,6 +3,8 @@ package preferences
 import (
 	"context"
 
+	"golang.org/x/sync/errgroup"
+
 	"notification-preferences-service/internal/domain"
 )
 
@@ -27,18 +29,24 @@ func NewService(repo repository) *Service {
 }
 
 func (s *Service) GetUserPreferences(ctx context.Context, userID string) (UserPreferencesResponse, error) {
-	defaults, err := s.repo.GetDefaults(ctx)
-	if err != nil {
-		return UserPreferencesResponse{}, err
-	}
+	var defaults []DefaultPreference
+	var userPrefs []UserPreference
+	var quietHours *QuietHours
 
-	userPrefs, err := s.repo.GetUserPreferences(ctx, userID)
-	if err != nil {
-		return UserPreferencesResponse{}, err
-	}
-
-	quietHours, err := s.repo.GetQuietHours(ctx, userID)
-	if err != nil {
+	group, groupCtx := errgroup.WithContext(ctx)
+	group.Go(func() (err error) {
+		defaults, err = s.repo.GetDefaults(groupCtx)
+		return err
+	})
+	group.Go(func() (err error) {
+		userPrefs, err = s.repo.GetUserPreferences(groupCtx, userID)
+		return err
+	})
+	group.Go(func() (err error) {
+		quietHours, err = s.repo.GetQuietHours(groupCtx, userID)
+		return err
+	})
+	if err := group.Wait(); err != nil {
 		return UserPreferencesResponse{}, err
 	}
 

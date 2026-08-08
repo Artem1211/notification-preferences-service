@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 
+	"golang.org/x/sync/errgroup"
+
 	"notification-preferences-service/internal/db/sqlcgen"
 	"notification-preferences-service/internal/domain"
 )
@@ -31,16 +33,22 @@ func (r *Repository) Upsert(ctx context.Context, req CreatePolicyRequest) (Polic
 }
 
 func (r *Repository) FindAll(ctx context.Context, limit, offset int32) (PolicyList, error) {
-	rows, err := r.queries.ListPolicies(ctx, sqlcgen.ListPoliciesParams{
-		Limit:  limit,
-		Offset: offset,
-	})
-	if err != nil {
-		return PolicyList{}, err
-	}
+	var rows []sqlcgen.GlobalPolicy
+	var total int64
 
-	total, err := r.queries.CountPolicies(ctx)
-	if err != nil {
+	group, groupCtx := errgroup.WithContext(ctx)
+	group.Go(func() (err error) {
+		rows, err = r.queries.ListPolicies(groupCtx, sqlcgen.ListPoliciesParams{
+			Limit:  limit,
+			Offset: offset,
+		})
+		return err
+	})
+	group.Go(func() (err error) {
+		total, err = r.queries.CountPolicies(groupCtx)
+		return err
+	})
+	if err := group.Wait(); err != nil {
 		return PolicyList{}, err
 	}
 

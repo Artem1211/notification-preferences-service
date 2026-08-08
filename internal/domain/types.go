@@ -42,12 +42,12 @@ const (
 type EvaluationReason string
 
 const (
-	ReasonBlockedByGlobalPolicy  EvaluationReason = "blocked_by_global_policy"
-	ReasonQuietHours             EvaluationReason = "quiet_hours"
-	ReasonUserPreferenceDisabled EvaluationReason = "user_preference_disabled"
-	ReasonDefaultPreferenceDeny  EvaluationReason = "default_preference_disabled"
-	ReasonUserPreferenceEnabled  EvaluationReason = "user_preference_enabled"
-	ReasonDefaultAllowed         EvaluationReason = "default_allowed"
+	ReasonBlockedByGlobalPolicy     EvaluationReason = "blocked_by_global_policy"
+	ReasonQuietHours                EvaluationReason = "quiet_hours"
+	ReasonUserPreferenceDisabled    EvaluationReason = "user_preference_disabled"
+	ReasonDefaultPreferenceDisabled EvaluationReason = "default_preference_disabled"
+	ReasonUserPreferenceEnabled     EvaluationReason = "user_preference_enabled"
+	ReasonDefaultAllowed            EvaluationReason = "default_allowed"
 )
 
 func IsMarketingType(t NotificationType) bool {

@@ -32,12 +32,15 @@ func validateTimezone(fl validator.FieldLevel) bool {
 }
 
 func validateISO8601(fl validator.FieldLevel) bool {
-	value := fl.Field().String()
-	if _, err := time.Parse(time.RFC3339Nano, value); err == nil {
-		return true
-	}
-	_, err := time.Parse(time.RFC3339, value)
+	_, err := ParseISO8601(fl.Field().String())
 	return err == nil
+}
+
+func ParseISO8601(value string) (time.Time, error) {
+	if t, err := time.Parse(time.RFC3339Nano, value); err == nil {
+		return t, nil
+	}
+	return time.Parse(time.RFC3339, value)
 }
 
 func validateTypeChannelPair(fl validator.FieldLevel) bool {
